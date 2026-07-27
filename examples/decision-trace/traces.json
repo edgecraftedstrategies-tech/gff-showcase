@@ -1,0 +1,79 @@
+{
+  "_note": "Real records from the live action_log + closed_positions stores, sanitized. Identifiers, sizes, price bands, regime-bucket labels, gate/state codenames, and numeric thresholds masked; timestamps shown relative. The join key (position id present in both decision and outcome) is what proves the agent drove each position. Realized outcome ratios are shown deliberately — both a net-positive and a net-negative case — to demonstrate attribution without cherry-picking.",
+  "traces": [
+    {
+      "position": "POS-A",
+      "family": "single-asset (VOL/STABLE)",
+      "venue": "V3 CLMM",
+      "lifecycle_path": "out-of-range timestop",
+      "decision_trail": [
+        {
+          "t_rel_h": 12,
+          "eval": "LIFECYCLE_EVAL",
+          "decision": "REANCHOR",
+          "priority": "P2",
+          "state": "RANGE_STALL",
+          "R": 0.0,
+          "timestop_gate": "not_fired",
+          "alt_gates_evaluated": 6
+        },
+        {
+          "t_rel_h": 16,
+          "eval": "LIFECYCLE_EVAL",
+          "decision": "FLAG",
+          "priority": "P3"
+        },
+        {
+          "t_rel_h": 28,
+          "eval": "LIFECYCLE_EVAL",
+          "decision": "REANCHOR",
+          "priority": "P2",
+          "timestop_gate": "fired",
+          "citation": { "file": "lifecycle-policy", "section": "RANGE_STALL" },
+          "alternatives_not_fired": [
+            "TARGET_REACHED", "CONVERSION_LOCK", "SHOCK_GUARD",
+            "STALLED", "MAX_HOLD", "TREND_REVERSAL"
+          ]
+        }
+      ],
+      "outcome": {
+        "held_hours": 44,
+        "exit": "oor_timestop",
+        "fee_apr_pct": 11.7,
+        "il_pct": -0.14,
+        "pnl_vs_hold_pct": -0.08,
+        "final_r": 0,
+        "data_quality": "full"
+      }
+    },
+    {
+      "position": "POS-B",
+      "family": "cross-asset (VOL/VOL)",
+      "venue": "V3 CLMM",
+      "lifecycle_path": "regime-expansion exit",
+      "decision_trail": [
+        { "t_rel_h": 0, "eval": "REGIME_EXIT_EVAL", "decision": "FIRE", "reason": "regime widened beyond deploy band" },
+        { "t_rel_h": 0, "eval": "BREACH_EVAL", "decision": "NO_FIRE", "reason": "breach metric below threshold" },
+        { "t_rel_h": 0, "eval": "RANGE_EVAL", "decision": "NO_FIRE", "reason": "in_range" },
+        {
+          "t_rel_h": 0,
+          "eval": "LIFECYCLE_DECISION",
+          "decision": "WITHDRAW",
+          "priority": "P1",
+          "state": "Regime-Exit",
+          "R": 0.45,
+          "citation": { "file": "lifecycle-policy" }
+        }
+      ],
+      "outcome": {
+        "held_hours": 68,
+        "exit": "regime_expansion",
+        "fee_apr_pct": 15.1,
+        "il_pct": 0.14,
+        "pnl_vs_hold_pct": 0.25,
+        "final_r": 0.45,
+        "data_quality": "full"
+      }
+    }
+  ]
+}

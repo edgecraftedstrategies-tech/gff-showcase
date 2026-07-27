@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/edgecraftedstrategies-tech/gff-showcase/schemas/mcp-tool.schema.json",
+  "title": "MCP Tool Definition",
+  "description": "Contract for a single MCP tool exposed to the agent layer. The schema is the contract: agents compose against this, not against implementation details. Sanitized — no worker URLs, database IDs, secret headers, or strategy parameters.",
+  "type": "object",
+  "required": ["name", "description", "category", "inputSchema"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "snake_case tool identifier"
+    },
+    "description": {
+      "type": "string",
+      "description": "One-line statement of what the tool does"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["read", "write", "action"],
+      "description": "read = no side effects; write = mutates state directly; action = enqueues a unit of work for the execution daemon"
+    },
+    "inputSchema": {
+      "type": "object",
+      "description": "JSON Schema for the tool's arguments"
+    },
+    "outputContract": {
+      "type": "string",
+      "description": "Reference to the TypeScript return type callers can rely on"
+    },
+    "idempotent": {
+      "type": "boolean",
+      "description": "True if repeated calls with identical arguments are safe (no duplicate side effects)"
+    }
+  },
+  "additionalProperties": false
+}

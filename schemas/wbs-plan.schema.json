@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/edgecraftedstrategies-tech/gff-showcase/schemas/wbs-plan.schema.json",
+  "title": "WBS Plan",
+  "description": "A work-breakdown plan and its tasks. Multi-step agent work is decomposed into a reviewable plan with wave gating: lower waves must reach a terminal state before higher waves dispatch, so operations cannot partially execute. The state machine guarantees no task is silently lost between sessions.",
+  "type": "object",
+  "required": ["plan_id", "name", "state", "created_ts", "tasks"],
+  "properties": {
+    "plan_id": { "type": "string", "description": "ULID" },
+    "name": { "type": "string" },
+    "state": {
+      "type": "string",
+      "enum": ["proposed", "active", "blocked", "awaiting_review", "done", "cancelled"]
+    },
+    "created_ts": { "type": "integer", "description": "unix ms" },
+    "tasks": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/task" }
+    }
+  },
+  "definitions": {
+    "task": {
+      "type": "object",
+      "required": ["task_id", "plan_id", "wave", "title", "state", "readiness"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "plan_id": { "type": "string" },
+        "wave": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Execution wave. A wave is dispatchable only when every task in all lower waves is terminal (done or cancelled)."
+        },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "state": {
+          "type": "string",
+          "enum": ["proposed", "ready", "active", "blocked", "done", "cancelled"]
+        },
+        "readiness": {
+          "type": "string",
+          "enum": ["red", "yellow", "green"],
+          "description": "Traffic-light gate. A task does not become dispatchable until green."
+        },
+        "gap_text": {
+          "type": "string",
+          "description": "What is blocking readiness, when not green"
+        },
+        "created_ts": { "type": "integer" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

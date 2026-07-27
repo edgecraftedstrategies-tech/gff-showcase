@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/edgecraftedstrategies-tech/gff-showcase/schemas/audit-entry.schema.json",
+  "title": "Audit Log Entry",
+  "description": "A single entry in the append-only audit log. INSERT only — UPDATE and DELETE are blocked at the database layer (see /examples/audit-log-append). Every consequential decision and lifecycle event produces one entry. Sanitized — strategy-specific event types and payload fields are omitted.",
+  "type": "object",
+  "required": ["entry_id", "ts", "actor", "event_type"],
+  "properties": {
+    "entry_id": { "type": "string", "description": "ULID" },
+    "ts": { "type": "integer", "description": "unix ms, set at insert time" },
+    "actor": {
+      "type": "string",
+      "description": "The agent id that produced the event, or 'operator' for a manual action"
+    },
+    "event_type": {
+      "type": "string",
+      "description": "Class of decision or lifecycle event (sanitized — production types encode strategy specifics)"
+    },
+    "subject_ref": {
+      "type": "string",
+      "description": "Opaque reference to the entity the event concerns (e.g. a position or task)"
+    },
+    "detail": {
+      "type": "object",
+      "description": "Structured event payload"
+    }
+  },
+  "additionalProperties": false
+}
